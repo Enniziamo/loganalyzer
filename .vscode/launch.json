@@ -1,0 +1,24 @@
+{
+    "configurations": [
+        {
+            "type": "swift",
+            "request": "launch",
+            "args": [],
+            "cwd": "${workspaceFolder:loganalyzer}",
+            "name": "Debug loganalyzer",
+            "target": "loganalyzer",
+            "configuration": "debug",
+            "preLaunchTask": "swift: Build Debug loganalyzer"
+        },
+        {
+            "type": "swift",
+            "request": "launch",
+            "args": [],
+            "cwd": "${workspaceFolder:loganalyzer}",
+            "name": "Release loganalyzer",
+            "target": "loganalyzer",
+            "configuration": "release",
+            "preLaunchTask": "swift: Build Release loganalyzer"
+        }
+    ]
+}

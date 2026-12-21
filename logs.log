@@ -1,0 +1,101 @@
+
+[2026-12-21 08:00:01] [INFO] [AUTH] Application started
+[2026-12-21 08:00:05] [INFO] [AUTH] User login successful: user_id=1001
+[2026-12-21 08:00:08] [INFO] [API] GET /api/users - 200 OK
+[2026-12-21 08:00:12] [DEBUG] [DB] Database connection established
+[2026-12-21 08:00:15] [INFO] [API] POST /api/login - 200 OK
+[2026-12-21 08:00:19] [WARNING] [AUTH] Failed login attempt: user_id=1002
+[2026-12-21 08:00:22] [INFO] [CACHE] Cache hit: key=user_1001
+[2026-12-21 08:00:25] [ERROR] [DB] Query execution failed
+[2026-12-21 08:00:29] [INFO] [API] GET /api/products - 200 OK
+[2026-12-21 08:00:32] [DEBUG] [SYSTEM] Memory usage: 45%
+[2026-12-21 08:01:01] [INFO] [AUTH] User logout: user_id=1001
+[2026-12-21 08:01:05] [INFO] [API] GET /api/orders - 200 OK
+[2026-12-21 08:01:09] [WARNING] [API] Slow response: endpoint=/api/reports
+[2026-12-21 08:01:13] [DEBUG] [DB] Connection pool active: 5
+[2026-12-21 08:01:17] [INFO] [AUTH] User login successful: user_id=1003
+[2026-12-21 08:01:21] [ERROR] [API] HTTP 500 Internal Server Error
+[2026-12-21 08:01:25] [INFO] [CACHE] Cache cleared
+[2026-12-21 08:01:29] [DEBUG] [SYSTEM] CPU usage: 32%
+[2026-12-21 08:01:33] [INFO] [API] PUT /api/users/1003 - 200 OK
+[2026-12-21 08:01:37] [WARNING] [AUTH] Invalid password attempt
+[2026-12-21 08:02:01] [INFO] [DB] Database backup started
+[2026-12-21 08:02:05] [INFO] [DB] Database backup completed
+[2026-12-21 08:02:09] [DEBUG] [API] Request received: /api/dashboard
+[2026-12-21 08:02:13] [INFO] [API] GET /api/dashboard - 200 OK
+[2026-12-21 08:02:17] [ERROR] [DB] Connection timeout
+[2026-12-21 08:02:21] [INFO] [AUTH] User login successful: user_id=1004
+[2026-12-21 08:02:25] [WARNING] [SYSTEM] Disk usage: 85%
+[2026-12-21 08:02:29] [DEBUG] [CACHE] Cache miss: key=product_25
+[2026-12-21 08:02:33] [INFO] [API] GET /api/products/25 - 200 OK
+[2026-12-21 08:02:37] [ERROR] [AUTH] Authentication token expired
+[2026-12-21 08:03:01] [INFO] [API] POST /api/orders - 201 Created
+[2026-12-21 08:03:05] [DEBUG] [DB] Transaction started
+[2026-12-21 08:03:09] [INFO] [DB] Transaction committed
+[2026-12-21 08:03:13] [WARNING] [API] Rate limit approaching
+[2026-12-21 08:03:17] [INFO] [AUTH] User login successful: user_id=1005
+[2026-12-21 08:03:21] [ERROR] [API] Resource not found: /api/users/9999
+[2026-12-21 08:03:25] [DEBUG] [SYSTEM] Active threads: 42
+[2026-12-21 08:03:29] [INFO] [CACHE] Cache updated: key=dashboard
+[2026-12-21 08:03:33] [INFO] [API] DELETE /api/cart/15 - 200 OK
+[2026-12-21 08:03:37] [WARNING] [DB] High database latency detected
+[2026-12-21 08:04:01] [INFO] [AUTH] User logout: user_id=1003
+[2026-12-21 08:04:05] [DEBUG] [API] Request processing started
+[2026-12-21 08:04:09] [INFO] [API] GET /api/settings - 200 OK
+[2026-12-21 08:04:13] [ERROR] [SYSTEM] Service unavailable
+[2026-12-21 08:04:17] [INFO] [SYSTEM] Service recovered
+[2026-12-21 08:04:21] [WARNING] [AUTH] Multiple failed login attempts
+[2026-12-21 08:04:25] [DEBUG] [DB] Connection pool released
+[2026-12-21 08:04:29] [INFO] [API] GET /api/notifications - 200 OK
+[2026-12-21 08:04:33] [INFO] [AUTH] Password changed: user_id=1004
+[2026-12-21 08:04:37] [ERROR] [CACHE] Cache server connection failed
+[2026-12-21 08:05:01] [INFO] [CACHE] Cache server reconnected
+[2026-12-21 08:05:05] [DEBUG] [SYSTEM] Memory usage: 51%
+[2026-12-21 08:05:09] [INFO] [API] POST /api/payments - 200 OK
+[2026-12-21 08:05:13] [WARNING] [API] Request took longer than expected
+[2026-12-21 08:05:17] [INFO] [AUTH] User login successful: user_id=1006
+[2026-12-21 08:05:21] [ERROR] [DB] Deadlock detected
+[2026-12-21 08:05:25] [DEBUG] [DB] Transaction rolled back
+[2026-12-21 08:05:29] [INFO] [API] GET /api/invoices - 200 OK
+[2026-12-21 08:05:33] [INFO] [SYSTEM] Scheduled task started
+[2026-12-21 08:05:37] [INFO] [SYSTEM] Scheduled task completed
+[2026-12-21 08:06:01] [WARNING] [SYSTEM] CPU usage high: 91%
+[2026-12-21 08:06:05] [DEBUG] [SYSTEM] CPU usage normalized: 40%
+[2026-12-21 08:06:09] [INFO] [API] GET /api/profile - 200 OK
+[2026-12-21 08:06:13] [ERROR] [AUTH] Unauthorized access attempt
+[2026-12-21 08:06:17] [INFO] [AUTH] User login successful: user_id=1007
+[2026-12-21 08:06:21] [DEBUG] [CACHE] Cache hit: key=profile_1007
+[2026-12-21 08:06:25] [INFO] [API] PATCH /api/profile - 200 OK
+[2026-12-21 08:06:29] [WARNING] [DB] Connection pool near capacity
+[2026-12-21 08:06:33] [INFO] [DB] Connection pool capacity restored
+[2026-12-21 08:06:37] [ERROR] [API] Bad request: missing parameter
+[2026-12-21 08:07:01] [INFO] [AUTH] User logout: user_id=1005
+[2026-12-21 08:07:05] [DEBUG] [SYSTEM] Active sessions: 12
+[2026-12-21 08:07:09] [INFO] [API] GET /api/categories - 200 OK
+[2026-12-21 08:07:13] [WARNING] [CACHE] Cache memory usage: 80%
+[2026-12-21 08:07:17] [INFO] [CACHE] Cache cleanup completed
+[2026-12-21 08:07:21] [ERROR] [DB] Database replication lag detected
+[2026-12-21 08:07:25] [INFO] [DB] Replication synchronized
+[2026-12-21 08:07:29] [DEBUG] [API] Response serialized successfully
+[2026-12-21 08:07:33] [INFO] [API] GET /api/reports - 200 OK
+[2026-12-21 08:07:37] [WARNING] [AUTH] Password expiration approaching
+[2026-12-21 08:08:01] [INFO] [SYSTEM] Health check passed
+[2026-12-21 08:08:05] [DEBUG] [SYSTEM] Network latency: 18ms
+[2026-12-21 08:08:09] [ERROR] [API] Gateway timeout
+[2026-12-21 08:08:13] [INFO] [API] Gateway recovered
+[2026-12-21 08:08:17] [INFO] [AUTH] User login successful: user_id=1008
+[2026-12-21 08:08:21] [DEBUG] [DB] Query executed in 12ms
+[2026-12-21 08:08:25] [WARNING] [SYSTEM] Available disk space low
+[2026-12-21 08:08:29] [INFO] [SYSTEM] Temporary files cleaned
+[2026-12-21 08:08:33] [ERROR] [CACHE] Cache key serialization failed
+[2026-12-21 08:08:37] [INFO] [CACHE] Cache operation successful
+[2026-12-21 08:09:01] [INFO] [API] POST /api/messages - 201 Created
+[2026-12-21 08:09:05] [DEBUG] [SYSTEM] Background worker started
+[2026-12-21 08:09:09] [WARNING] [API] Too many requests from client
+[2026-12-21 08:09:13] [ERROR] [AUTH] Session validation failed
+[2026-12-21 08:09:17] [INFO] [AUTH] Session refreshed
+[2026-12-21 08:09:21] [DEBUG] [DB] Database pool status: healthy
+[2026-12-21 08:09:25] [INFO] [API] GET /api/analytics - 200 OK
+[2026-12-21 08:09:29] [WARNING] [SYSTEM] Response time increased
+[2026-12-21 08:09:33] [INFO] [SYSTEM] Performance metrics collected
+[2026-12-21 08:09:37] [INFO] [SYSTEM] Application shutdown initiated

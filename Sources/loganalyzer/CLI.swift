@@ -1,0 +1,158 @@
+import Foundation
+
+enum OutputFormat: String {
+    case text
+    case json
+}
+
+/// All command-line settings in one place. `analysisConfiguration` is the
+/// bridge from user options to the detection engine.
+struct Options {
+    var paths: [String] = []
+    var format: OutputFormat = .text
+    var bucketSize: TimeInterval = 60
+    var sensitivity: Double = 3.5
+    var minBucketEvents: Int = 5
+    var topCount: Int = 10
+    var outputPath: String?
+    var color: Bool?
+    var failOnAnomaly = false
+    var showHelp = false
+    var showVersion = false
+
+    var analysisConfiguration: AnalysisConfiguration {
+        AnalysisConfiguration(
+            bucketSize: bucketSize,
+            sensitivity: sensitivity,
+            minBucketEvents: minBucketEvents,
+            topCount: topCount
+        )
+    }
+}
+
+enum CLIError: Error, CustomStringConvertible {
+    case message(String)
+
+    var description: String {
+        switch self {
+        case .message(let text): return text
+        }
+    }
+}
+
+/// A small hand-written argument parser: no dependencies, easy to extend.
+enum CLI {
+    static let usage = """
+    loganalyzer 1.0 - statistical log analyzer with anomaly detection
+
+    USAGE:
+      loganalyzer [options] <file-or-directory ...>
+      loganalyzer [options] -                  # read standard input
+
+    OPTIONS:
+      -f, --format <text|json>  Output format (default: text)
+      -b, --bucket <seconds>    Time window for rate statistics (default: 60)
+      -s, --sensitivity <n>     Robust z-score threshold (default: 3.5)
+          --min-events <n>      Minimum events per window to test (default: 5)
+          --top <n>             Rows in the top tables (default: 10)
+      -o, --output <path>       Write the report to a file instead of stdout
+          --color / --no-color  Force or disable ANSI colors
+          --fail-on-anomaly     Exit with status 2 if a critical anomaly exists
+      -h, --help                Show this help
+      -V, --version             Show the version
+
+    INPUT: .json, .txt and .log files. Directories are searched recursively.
+           JSON may be an array, a single object, a wrapped array or JSON Lines.
+
+    EXAMPLES:
+      loganalyzer app.log
+      loganalyzer -f json --bucket 30 /var/log/myapp
+      cat events.log | loganalyzer - --format json
+    """
+
+    static func parse(_ arguments: [String]) throws -> Options {
+        var options = Options()
+        var index = 0
+
+        while index < arguments.count {
+            let argument = arguments[index]
+
+            func nextValue() throws -> String {
+                index += 1
+                guard index < arguments.count else {
+                    throw CLIError.message("Missing value for \(argument)")
+                }
+                return arguments[index]
+            }
+
+            switch argument {
+            case "-h", "--help":
+                options.showHelp = true
+            case "-V", "--version":
+                options.showVersion = true
+            case "--no-color":
+                options.color = false
+            case "--color":
+                options.color = true
+            case "--fail-on-anomaly":
+                options.failOnAnomaly = true
+            case _ where argument.hasPrefix("-") && argument != "-":
+                // Supports both `--bucket 30` and `--bucket=30`.
+                let flag: String
+                let inlineValue: String?
+                if let equals = argument.firstIndex(of: "=") {
+                    flag = String(argument[..<equals])
+                    inlineValue = String(argument[argument.index(after: equals)...])
+                } else {
+                    flag = argument
+                    inlineValue = nil
+                }
+
+                func next() throws -> String {
+                    if let inlineValue { return inlineValue }
+                    return try nextValue()
+                }
+                func positiveDouble() throws -> Double {
+                    let raw = try next()
+                    guard let number = Double(raw), number.isFinite, number > 0 else {
+                        throw CLIError.message("Invalid positive number for \(flag): \(raw)")
+                    }
+                    return number
+                }
+                func positiveInt() throws -> Int {
+                    let raw = try next()
+                    guard let number = Int(raw), number > 0 else {
+                        throw CLIError.message("Invalid positive integer for \(flag): \(raw)")
+                    }
+                    return number
+                }
+
+                switch flag {
+                case "-f", "--format":
+                    let raw = try next().lowercased()
+                    guard let format = OutputFormat(rawValue: raw) else {
+                        throw CLIError.message("Unknown format '\(raw)'. Use text or json.")
+                    }
+                    options.format = format
+                case "-b", "--bucket":
+                    options.bucketSize = try positiveDouble()
+                case "-s", "--sensitivity":
+                    options.sensitivity = try positiveDouble()
+                case "--min-events":
+                    options.minBucketEvents = try positiveInt()
+                case "--top":
+                    options.topCount = try positiveInt()
+                case "-o", "--output":
+                    options.outputPath = try next()
+                default:
+                    throw CLIError.message("Unknown option: \(argument)")
+                }
+            default:
+                options.paths.append(argument)
+            }
+
+            index += 1
+        }
+        return options
+    }
+}
