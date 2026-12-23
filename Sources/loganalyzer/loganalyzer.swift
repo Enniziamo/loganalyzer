@@ -29,7 +29,7 @@ struct LogAnalyzerApp {
             let output: String
             switch options.format {
             case .text:
-                output = TextReportRenderer(colorEnabled: options.color ?? isTerminal()).render(report)
+                output = TextReportRenderer(colorEnabled: options.color != false).render(report)
             case .json:
                 output = JSONReportRenderer().render(report)
             }

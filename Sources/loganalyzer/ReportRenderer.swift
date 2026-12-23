@@ -8,6 +8,7 @@ enum ANSI {
     static let red = "\u{1b}[31m"
     static let yellow = "\u{1b}[33m"
     static let green = "\u{1b}[32m"
+    static let blue = "\u{1b}[34m"
     static let reset = "\u{1b}[0m"
 }
 
@@ -44,13 +45,13 @@ struct TextReportRenderer {
         lines.append(section("SUMMARY", color: color))
         lines.append(row("Input files", "\(report.files.count)"))
         for file in report.files {
-            lines.append(color.wrap("  - \(file)", in: ANSI.dim))
+            lines.append(color.wrap("  - \(file)", in: ANSI.blue))
         }
         lines.append(row("Records processed", "\(report.totalRecords)"))
         lines.append(row("Parsed records", "\(report.parsedEntries)"))
         lines.append(row("Skipped records", "\(report.skippedRecords)"))
         if let range = report.timeRange {
-            lines.append(row("Time range", "\(dateString(range.lowerBound)) -> \(dateString(range.upperBound))"))
+            lines.append(row("Time range", color.wrap("\(dateString(range.lowerBound)) -> \(dateString(range.upperBound))", in: ANSI.blue)))
             lines.append(row("Duration", durationString(range.upperBound.timeIntervalSince(range.lowerBound))))
         }
         lines.append("")
@@ -62,7 +63,15 @@ struct TextReportRenderer {
             .map { level -> [String] in
                 let count = report.levelCounts[level] ?? 0
                 let share = report.parsedEntries == 0 ? 0 : Double(count) / Double(report.parsedEntries)
-                return [level.label, "\(count)", percent(share)]
+                let levelColor: String
+                switch level {
+                case .fatal, .error: levelColor = ANSI.red
+                case .warn: levelColor = ANSI.yellow
+                case .info: levelColor = ANSI.green
+                case .debug, .trace: levelColor = ANSI.dim
+                default: levelColor = ANSI.blue
+                }
+                return [color.wrap(level.label, in: levelColor), "\(count)", percent(share)]
             }
         lines.append(contentsOf: table(headers: ["LEVEL", "COUNT", "SHARE"], rows: levelRows))
         lines.append("")
@@ -70,8 +79,7 @@ struct TextReportRenderer {
         lines.append(section("STATISTICS", color: color))
         lines.append(row("Time bucket", "\(Int(report.configuration.bucketSize))s"))
         lines.append(row("Anomaly threshold", "robust z >= \(fmt(report.configuration.sensitivity))"))
-        lines.append("Events per bucket")
-        lines.append(contentsOf: statRows(report.bucketStats))
+        lines.append(row("Events per bucket", color.wrap("\(report.bucketStats.count)", in: ANSI.blue)))
         lines.append("Inter-arrival (seconds)")
         lines.append(contentsOf: statRows(report.interArrivalStats))
         if !report.busiestBuckets.isEmpty {
@@ -94,12 +102,26 @@ struct TextReportRenderer {
         if templateRows.isEmpty {
             lines.append("  (none)")
         } else {
-            lines.append(contentsOf: table(headers: ["TEMPLATE", "COUNT", "MAX LEVEL"], rows: templateRows))
+            let maxLevelColor: String
+            switch templateRows[0][2] {
+            case "ERROR": maxLevelColor = ANSI.red
+            case "WARN": maxLevelColor = ANSI.yellow
+            case "INFO": maxLevelColor = ANSI.green
+            case "FATAL": maxLevelColor = ANSI.red
+            case "TRACE", "DEBUG": maxLevelColor = ANSI.dim
+            default: maxLevelColor = ANSI.blue
+            }
+            let templateRowsWithColor = templateRows.map { row in
+                [row[0], row[1], color.wrap(row[2], in: maxLevelColor)]
+            }
+            lines.append(contentsOf: table(headers: ["TEMPLATE", "COUNT", "MAX LEVEL"], rows: templateRowsWithColor))
         }
         lines.append("")
 
         lines.append(section("TOP SOURCES", color: color))
-        let sourceRows = report.sources.map { [$0.name, "\($0.count)"] }
+        let sourceRows = report.sources.map { source in
+            [color.wrap(source.name, in: ANSI.blue), "\(source.count)"]
+        }
         if sourceRows.isEmpty {
             lines.append("  (none)")
         } else {
