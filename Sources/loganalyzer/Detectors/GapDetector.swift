@@ -10,10 +10,11 @@ struct GapDetector: AnomalyDetector {
         guard times.count >= 10 else { return [] }
 
         let gaps = zip(times, times.dropFirst()).map { $1.timeIntervalSince($0) }
-        let stats = gaps.statistics
+        let median = gaps.sorted()[gaps.count / 2]
+        let scale = robustScale(gaps)
         let threshold = max(
             context.configuration.bucketSize * context.configuration.minGapBuckets,
-            stats.median + context.configuration.sensitivity * RobustScale.baseline(stats)
+            median + context.configuration.sensitivity * scale
         )
 
         let findings = zip(times, times.dropFirst()).compactMap { start, end -> Anomaly? in
@@ -24,7 +25,7 @@ struct GapDetector: AnomalyDetector {
                 severity: gap >= threshold * 3 ? .critical : .warning,
                 title: "Log silence",
                 detail: "No entries for \(durationString(gap)) "
-                    + "(typical gap \(durationString(stats.median))).",
+                    + "(typical gap \(durationString(median))).",
                 timestamp: start
             )
         }

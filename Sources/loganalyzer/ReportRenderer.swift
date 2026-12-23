@@ -76,21 +76,6 @@ struct TextReportRenderer {
         lines.append(contentsOf: table(headers: ["LEVEL", "COUNT", "SHARE"], rows: levelRows))
         lines.append("")
 
-        lines.append(section("STATISTICS", color: color))
-        lines.append(row("Time bucket", "\(Int(report.configuration.bucketSize))s"))
-        lines.append(row("Anomaly threshold", "robust z >= \(fmt(report.configuration.sensitivity))"))
-        lines.append(row("Events per bucket", color.wrap("\(report.bucketStats.count)", in: ANSI.blue)))
-        lines.append("Inter-arrival (seconds)")
-        lines.append(contentsOf: statRows(report.interArrivalStats))
-        if !report.busiestBuckets.isEmpty {
-            lines.append("Busiest windows")
-            let rows = report.busiestBuckets.map { [
-                dateString($0.start),
-                "\($0.count)",
-                "\($0.errorCount)"
-            ] }
-            lines.append(contentsOf: table(headers: ["START", "EVENTS", "ERRORS"], rows: rows))
-        }
         lines.append("")
 
         lines.append(section("TOP MESSAGE TEMPLATES", color: color))
@@ -173,18 +158,6 @@ struct TextReportRenderer {
         dateFormatter.string(from: date)
     }
 
-    private func statRows(_ stats: DescriptiveStats) -> [String] {
-        [
-            row("count", "\(stats.count)"),
-            row("mean", fmt(stats.mean)),
-            row("median", fmt(stats.median)),
-            row("p95", fmt(stats.percentile(0.95))),
-            row("std dev", fmt(stats.standardDeviation)),
-            row("MAD", fmt(stats.medianAbsoluteDeviation)),
-            row("min / max", "\(fmt(stats.min)) / \(fmt(stats.max))")
-        ]
-    }
-
     private func table(headers: [String], rows: [[String]]) -> [String] {
         let widths = headers.indices.map { index in
             let longest = rows.compactMap { $0.indices.contains(index) ? $0[index].count : nil }
@@ -219,15 +192,6 @@ struct JSONReportRenderer {
             timeRange: report.timeRange.map {
                 TimeRange(start: $0.lowerBound, end: $0.upperBound, durationSeconds: $0.upperBound.timeIntervalSince($0.lowerBound))
             },
-            statistics: Statistics(
-                bucketSizeSeconds: report.configuration.bucketSize,
-                sensitivity: report.configuration.sensitivity,
-                eventsPerBucket: Numbers(stats: report.bucketStats),
-                interArrivalSeconds: Numbers(stats: report.interArrivalStats),
-                busiestBuckets: report.busiestBuckets.map {
-                    Bucket(start: $0.start, events: $0.count, errors: $0.errorCount)
-                }
-            ),
             levels: Dictionary(uniqueKeysWithValues: report.levelCounts.map { ($0.key.label, $0.value) }),
             topTemplates: report.templates.map {
                 Template(template: $0.template, count: $0.count, maxLevel: $0.highestLevel.label)
@@ -254,7 +218,6 @@ struct JSONReportRenderer {
     private struct Document: Encodable {
         let summary: Summary
         let timeRange: TimeRange?
-        let statistics: Statistics
         let levels: [String: Int]
         let topTemplates: [Template]
         let topSources: [Source]
@@ -273,36 +236,6 @@ struct JSONReportRenderer {
         let start: Date
         let end: Date
         let durationSeconds: TimeInterval
-    }
-
-    private struct Statistics: Encodable {
-        let bucketSizeSeconds: TimeInterval
-        let sensitivity: Double
-        let eventsPerBucket: Numbers
-        let interArrivalSeconds: Numbers
-        let busiestBuckets: [Bucket]
-    }
-
-    private struct Numbers: Encodable {
-        let count: Int
-        let min: Double
-        let max: Double
-        let mean: Double
-        let median: Double
-        let p95: Double
-        let standardDeviation: Double
-        let medianAbsoluteDeviation: Double
-
-        init(stats: DescriptiveStats) {
-            count = stats.count
-            min = stats.min
-            max = stats.max
-            mean = stats.mean
-            median = stats.median
-            p95 = stats.percentile(0.95)
-            standardDeviation = stats.standardDeviation
-            medianAbsoluteDeviation = stats.medianAbsoluteDeviation
-        }
     }
 
     private struct Bucket: Encodable {

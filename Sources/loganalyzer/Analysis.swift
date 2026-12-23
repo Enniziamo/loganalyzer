@@ -1,5 +1,16 @@
 import Foundation
 
+/// A simple time bucket for counting events per window.
+struct TimeBucket: Sendable, Equatable {
+    let start: Date
+    var count: Int
+    var levelCounts: [LogLevel: Int]
+
+    var errorCount: Int {
+        (levelCounts[.error] ?? 0) + (levelCounts[.fatal] ?? 0)
+    }
+}
+
 /// Everything the renderer needs. The report is a plain value, which makes
 /// it easy to render as text, JSON, or in a future UI.
 struct AnalysisReport: Sendable {
@@ -9,8 +20,6 @@ struct AnalysisReport: Sendable {
     let skippedRecords: Int
     let timeRange: ClosedRange<Date>?
     let levelCounts: [LogLevel: Int]
-    let bucketStats: DescriptiveStats
-    let interArrivalStats: DescriptiveStats
     let templates: [TemplateSummary]
     let sources: [(name: String, count: Int)]
     let busiestBuckets: [TimeBucket]
@@ -20,8 +29,27 @@ struct AnalysisReport: Sendable {
     let notes: [String]
 }
 
-/// Runs parsing, statistics and detectors in that order. To add a new
-/// statistic, compute it here and add a field to `AnalysisReport`.
+private func makeBuckets(entries: [LogEntry], size: TimeInterval) -> [TimeBucket] {
+    guard size > 0 else { return [] }
+    var buckets: [TimeInterval: TimeBucket] = [:]
+
+    for entry in entries {
+        guard let timestamp = entry.timestamp else { continue }
+        let start = floor(timestamp.timeIntervalSince1970 / size) * size
+        var bucket = buckets[start] ?? TimeBucket(
+            start: Date(timeIntervalSince1970: start),
+            count: 0,
+            levelCounts: [:]
+        )
+        bucket.count += 1
+        bucket.levelCounts[entry.level, default: 0] += 1
+        buckets[start] = bucket
+    }
+
+    return buckets.values.sorted { $0.start < $1.start }
+}
+
+/// Runs parsing and detectors in that order.
 struct Analyzer {
     var configuration: AnalysisConfiguration
 
@@ -45,7 +73,6 @@ struct Analyzer {
     func analyze(parseResult: ParseResult, files: [String]) -> AnalysisReport {
         let entries = parseResult.entries
         let buckets = makeBuckets(entries: entries, size: configuration.bucketSize)
-        let gaps = interArrivals(in: entries)
 
         let levelCounts = entries.reduce(into: [LogLevel: Int]()) { counts, entry in
             counts[entry.level, default: 0] += 1
@@ -98,8 +125,6 @@ struct Analyzer {
             skippedRecords: parseResult.skippedRecords,
             timeRange: timeRange,
             levelCounts: levelCounts,
-            bucketStats: buckets.map { Double($0.count) }.statistics,
-            interArrivalStats: gaps.statistics,
             templates: Array(templates.prefix(configuration.topCount)),
             sources: Array(sources.prefix(configuration.topCount)),
             busiestBuckets: Array(buckets.sorted { $0.count > $1.count }.prefix(3)),
@@ -107,7 +132,6 @@ struct Analyzer {
             configuration: configuration,
             notes: makeNotes(
                 entries: entries,
-                buckets: buckets,
                 skipped: parseResult.skippedRecords
             )
         )
@@ -115,7 +139,6 @@ struct Analyzer {
 
     private func makeNotes(
         entries: [LogEntry],
-        buckets: [TimeBucket],
         skipped: Int
     ) -> [String] {
         var notes: [String] = []
@@ -123,11 +146,6 @@ struct Analyzer {
             notes.append("No log records were found in the input.")
         } else if !entries.contains(where: { $0.timestamp != nil }) {
             notes.append("No timestamps found: time-based detectors were skipped.")
-        } else if buckets.count < 5 {
-            notes.append(
-                "Time-based detectors need at least 5 populated time buckets "
-                    + "(found \(buckets.count))."
-            )
         }
         if skipped > 0 {
             notes.append("Skipped \(skipped) empty or malformed record(s).")

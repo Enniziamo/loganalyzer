@@ -9,6 +9,22 @@ struct DetectionContext: Sendable {
     let configuration: AnalysisConfiguration
 }
 
+/// Simple robust scale computation using median and MAD.
+func robustScale(_ values: [Double]) -> Double {
+    guard !values.isEmpty else { return 0 }
+    let sorted = values.sorted()
+    let median = sorted[sorted.count / 2]
+    let deviations = sorted.map { abs($0 - median) }
+    let mad = deviations.sorted()[deviations.count / 2]
+    return mad * 1.4826
+}
+
+/// Compute a robust z-score: (value - median) / scale
+func zScore(_ value: Double, median: Double, scale: Double) -> Double? {
+    guard scale > 0 else { return nil }
+    return (value - median) / scale
+}
+
 protocol AnomalyDetector: Sendable {
     var name: String { get }
     func detect(in context: DetectionContext) -> [Anomaly]
@@ -22,20 +38,6 @@ enum DetectorRegistry {
         RareErrorDetector(),
         GapDetector()
     ]
-}
-
-/// Shared numeric helpers used by more than one detector.
-enum RobustScale {
-    /// Prefer MAD; fall back to standard deviation for very regular data.
-    static func baseline(_ stats: DescriptiveStats) -> Double {
-        stats.scaledMAD > 0 ? stats.scaledMAD : stats.standardDeviation
-    }
-
-    static func zScore(_ value: Double, _ stats: DescriptiveStats) -> Double? {
-        let scale = baseline(stats)
-        guard scale > 0 else { return nil }
-        return (value - stats.median) / scale
-    }
 }
 
 func fmt(_ value: Double) -> String {

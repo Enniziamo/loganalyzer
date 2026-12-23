@@ -5,13 +5,10 @@ enum OutputFormat: String {
     case json
 }
 
-/// All command-line settings in one place. `analysisConfiguration` is the
-/// bridge from user options to the detection engine.
+/// All command-line settings in one place.
 struct Options {
     var paths: [String] = []
     var format: OutputFormat = .text
-    var bucketSize: TimeInterval = 60
-    var sensitivity: Double = 3.5
     var minBucketEvents: Int = 5
     var topCount: Int = 10
     var outputPath: String?
@@ -22,8 +19,6 @@ struct Options {
 
     var analysisConfiguration: AnalysisConfiguration {
         AnalysisConfiguration(
-            bucketSize: bucketSize,
-            sensitivity: sensitivity,
             minBucketEvents: minBucketEvents,
             topCount: topCount
         )
@@ -43,7 +38,7 @@ enum CLIError: Error, CustomStringConvertible {
 /// A small hand-written argument parser: no dependencies, easy to extend.
 enum CLI {
     static let usage = """
-    loganalyzer 1.0 - statistical log analyzer with anomaly detection
+    loganalyzer 1.0 - log analyzer with anomaly detection
 
     USAGE:
       loganalyzer [options] <file-or-directory ...>
@@ -51,8 +46,6 @@ enum CLI {
 
     OPTIONS:
       -f, --format <text|json>  Output format (default: text)
-      -b, --bucket <seconds>    Time window for rate statistics (default: 60)
-      -s, --sensitivity <n>     Robust z-score threshold (default: 3.5)
           --min-events <n>      Minimum events per window to test (default: 5)
           --top <n>             Rows in the top tables (default: 10)
       -o, --output <path>       Write the report to a file instead of stdout
@@ -66,7 +59,7 @@ enum CLI {
 
     EXAMPLES:
       loganalyzer app.log
-      loganalyzer -f json --bucket 30 /var/log/myapp
+      loganalyzer -f json /var/log/myapp
       cat events.log | loganalyzer - --format json
     """
 
@@ -134,10 +127,6 @@ enum CLI {
                         throw CLIError.message("Unknown format '\(raw)'. Use text or json.")
                     }
                     options.format = format
-                case "-b", "--bucket":
-                    options.bucketSize = try positiveDouble()
-                case "-s", "--sensitivity":
-                    options.sensitivity = try positiveDouble()
                 case "--min-events":
                     options.minBucketEvents = try positiveInt()
                 case "--top":

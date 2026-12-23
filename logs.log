@@ -1,0 +1,33 @@
+[21:00:01] [Server thread/INFO]: Starting minecraft server version 1.21.4
+[21:00:02] [Server thread/INFO]: Loading properties
+[21:00:03] [Server thread/INFO]: Default game type: SURVIVAL
+[21:00:04] [Server thread/INFO]: Preparing level "world"
+[21:00:05] [Server thread/INFO]: Loading 12 plugins...
+[21:00:06] [Server thread/INFO]: [EssentialsX] Loading EssentialsX v2.21.0
+[21:00:07] [Server thread/INFO]: [LuckPerms] Loading LuckPerms v5.4.145
+[21:00:08] [Server thread/INFO]: [WorldEdit] Loading WorldEdit v7.3.10
+[21:00:09] [Server thread/INFO]: [Vault] Loading Vault v1.7.3
+[21:00:10] [Server thread/INFO]: Done preparing level "world"
+[21:00:11] [Server thread/INFO]: Done (8.421s)! For help, type "help"
+[21:01:02] [Server thread/INFO]: Player123 joined the game
+[21:01:03] [Server thread/INFO]: Player123[/192.168.1.15:54321] logged in
+[21:01:15] [Async Chat Thread - #0/INFO]: Player123: hello everyone!
+[21:01:30] [Server thread/INFO]: Player123 issued server command: /spawn
+[21:02:01] [Server thread/INFO]: Alex joined the game
+[21:02:15] [Server thread/WARN]: Can't keep up! Is the server overloaded?
+[21:02:30] [Server thread/INFO]: Saving chunks for level 'ServerLevel[world]'
+[21:02:31] [Server thread/INFO]: Saved the world
+[21:03:10] [Server thread/INFO]: Alex issued server command: /home
+[21:03:15] [Server thread/INFO]: Player123 has made the advancement [Stone Age]
+[21:04:01] [Server thread/INFO]: Steve joined the game
+[21:04:20] [Server thread/WARN]: [EssentialsX] Player Steve attempted an invalid command
+[21:05:00] [Server thread/INFO]: Player123 lost connection: Disconnected
+[21:05:10] [Server thread/INFO]: Alex has made the advancement [Getting an Upgrade]
+[21:06:00] [Server thread/ERROR]: [WorldGuard] Failed to load region configuration
+[21:06:01] [Server thread/INFO]: [WorldGuard] Using default configuration
+[21:07:00] [Server thread/INFO]: Steve issued server command: /tpa Alex
+[21:07:05] [Server thread/INFO]: Alex accepted teleport request from Steve
+[21:08:00] [Server thread/INFO]: Steve has made the advancement [Monster Hunter]
+[21:09:00] [Server thread/INFO]: Saving chunks for level 'ServerLevel[world]'
+[21:09:01] [Server thread/INFO]: Saved the world
+[21:10:00] [Server thread/INFO]: Alex left the game
