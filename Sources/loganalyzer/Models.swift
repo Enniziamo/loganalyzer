@@ -125,4 +125,6 @@ struct AnalysisConfiguration: Sendable {
     var minGapBuckets: Double = 5
     /// Minimum error/fatal events before rare signatures are reported.
     var rareErrorMinimum: Int = 5
+    /// Only include records at or above this level. `nil` keeps all records.
+    var minLevel: LogLevel? = nil
 }

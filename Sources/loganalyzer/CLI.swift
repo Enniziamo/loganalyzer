@@ -16,11 +16,13 @@ struct Options {
     var failOnAnomaly = false
     var showHelp = false
     var showVersion = false
+    var minLevel: LogLevel?
 
     var analysisConfiguration: AnalysisConfiguration {
         AnalysisConfiguration(
             minBucketEvents: minBucketEvents,
-            topCount: topCount
+            topCount: topCount,
+            minLevel: minLevel
         )
     }
 }
@@ -46,6 +48,8 @@ enum CLI {
 
     OPTIONS:
       -f, --format <text|json>  Output format (default: text)
+          --level <level>       Only include records at or above this level
+                                (trace, debug, info, notice, warn, error, fatal)
           --min-events <n>      Minimum events per window to test (default: 5)
           --top <n>             Rows in the top tables (default: 10)
       -o, --output <path>       Write the report to a file instead of stdout
@@ -59,6 +63,7 @@ enum CLI {
 
     EXAMPLES:
       loganalyzer app.log
+      loganalyzer --level error app.log
       loganalyzer -f json /var/log/myapp
       cat events.log | loganalyzer - --format json
     """
@@ -127,6 +132,15 @@ enum CLI {
                         throw CLIError.message("Unknown format '\(raw)'. Use text or json.")
                     }
                     options.format = format
+                case "--level":
+                    let raw = try next().lowercased()
+                    let level = LogLevel.parse(raw)
+                    guard level != .unknown else {
+                        throw CLIError.message(
+                            "Unknown level '\(raw)'. Use trace, debug, info, notice, warn, error, or fatal."
+                        )
+                    }
+                    options.minLevel = level
                 case "--min-events":
                     options.minBucketEvents = try positiveInt()
                 case "--top":

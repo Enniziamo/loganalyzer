@@ -54,6 +54,9 @@ struct TextReportRenderer {
             lines.append(row("Time range", color.wrap("\(dateString(range.lowerBound)) -> \(dateString(range.upperBound))", in: ANSI.blue)))
             lines.append(row("Duration", durationString(range.upperBound.timeIntervalSince(range.lowerBound))))
         }
+        if let minLevel = report.configuration.minLevel {
+            lines.append(row("Level filter", ">= \(minLevel.label)"))
+        }
         lines.append("")
 
         lines.append(section("LEVEL BREAKDOWN", color: color))
@@ -187,7 +190,8 @@ struct JSONReportRenderer {
                 inputFiles: report.files,
                 recordsProcessed: report.totalRecords,
                 parsedRecords: report.parsedEntries,
-                skippedRecords: report.skippedRecords
+                skippedRecords: report.skippedRecords,
+                minLevel: report.configuration.minLevel?.label
             ),
             timeRange: report.timeRange.map {
                 TimeRange(start: $0.lowerBound, end: $0.upperBound, durationSeconds: $0.upperBound.timeIntervalSince($0.lowerBound))
@@ -230,6 +234,7 @@ struct JSONReportRenderer {
         let recordsProcessed: Int
         let parsedRecords: Int
         let skippedRecords: Int
+        let minLevel: String?
     }
 
     private struct TimeRange: Encodable {

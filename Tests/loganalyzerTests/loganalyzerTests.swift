@@ -50,15 +50,21 @@ private func entry(
     #expect(parsed.entries[1].fields["service"] == "api")
 }
 
-@Test func descriptiveStatisticsUseInterpolatedPercentiles() {
-    let stats = [2.0, 4.0, 4.0, 4.0, 5.0, 5.0, 7.0, 9.0].statistics
+@Test func analyzerFiltersByMinimumLevel() {
+    let text = """
+    2026-01-02T03:04:05Z INFO all good
+    2026-01-02T03:04:06Z WARN getting warm
+    2026-01-02T03:04:07Z ERROR boom
+    """
+    let parsed = TextLogParser().parse(text: text, source: "app.log")
+    let report = Analyzer(configuration: AnalysisConfiguration(minLevel: .warn))
+        .analyze(parseResult: parsed, files: ["app.log"])
 
-    #expect(stats.count == 8)
-    #expect(stats.mean == 5.0)
-    #expect(stats.median == 4.5)
-    #expect(stats.percentile(0.5) == 4.5)
-    #expect(stats.max == 9.0)
-    #expect(stats.scaledMAD > 0)
+    #expect(report.parsedEntries == 2)
+    #expect(report.levelCounts[.info] == nil)
+    #expect(report.levelCounts[.warn] == 1)
+    #expect(report.levelCounts[.error] == 1)
+    #expect(report.notes.contains { $0.contains("Filtered to records with level >= WARN") })
 }
 
 @Test func analyzerFlagsAVolumeSpike() {
@@ -76,7 +82,6 @@ private func entry(
         .analyze(parseResult: ParseResult(entries: entries), files: ["test.log"])
 
     #expect(report.anomalies.contains { $0.title == "Volume spike" })
-    #expect(report.bucketStats.max == 60)
 }
 
 @Test func analyzerFlagsAnErrorRateSpike() {

@@ -10,13 +10,18 @@ struct DetectionContext: Sendable {
 }
 
 /// Simple robust scale computation using median and MAD.
+/// Falls back to mean absolute deviation when MAD is zero (e.g. mostly-constant series).
 func robustScale(_ values: [Double]) -> Double {
     guard !values.isEmpty else { return 0 }
     let sorted = values.sorted()
     let median = sorted[sorted.count / 2]
-    let deviations = sorted.map { abs($0 - median) }
+    let deviations = values.map { abs($0 - median) }
     let mad = deviations.sorted()[deviations.count / 2]
-    return mad * 1.4826
+    if mad > 0 {
+        return mad * 1.4826
+    }
+    let meanAbsDev = deviations.reduce(0, +) / Double(deviations.count)
+    return meanAbsDev * 1.2533
 }
 
 /// Compute a robust z-score: (value - median) / scale

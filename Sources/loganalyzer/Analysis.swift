@@ -71,7 +71,15 @@ struct Analyzer {
     }
 
     func analyze(parseResult: ParseResult, files: [String]) -> AnalysisReport {
-        let entries = parseResult.entries
+        let entries: [LogEntry]
+        let filteredOutCount: Int
+        if let minLevel = configuration.minLevel {
+            entries = parseResult.entries.filter { $0.level.severity >= minLevel.severity }
+            filteredOutCount = parseResult.entries.count - entries.count
+        } else {
+            entries = parseResult.entries
+            filteredOutCount = 0
+        }
         let buckets = makeBuckets(entries: entries, size: configuration.bucketSize)
 
         let levelCounts = entries.reduce(into: [LogLevel: Int]()) { counts, entry in
@@ -132,16 +140,23 @@ struct Analyzer {
             configuration: configuration,
             notes: makeNotes(
                 entries: entries,
-                skipped: parseResult.skippedRecords
+                skipped: parseResult.skippedRecords,
+                filteredOut: filteredOutCount,
+                minLevel: configuration.minLevel
             )
         )
     }
 
     private func makeNotes(
         entries: [LogEntry],
-        skipped: Int
+        skipped: Int,
+        filteredOut: Int,
+        minLevel: LogLevel?
     ) -> [String] {
         var notes: [String] = []
+        if let minLevel {
+            notes.append("Filtered to records with level >= \(minLevel.label) (\(filteredOut) record(s) excluded).")
+        }
         if entries.isEmpty {
             notes.append("No log records were found in the input.")
         } else if !entries.contains(where: { $0.timestamp != nil }) {
