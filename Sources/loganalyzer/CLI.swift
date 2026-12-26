@@ -9,6 +9,7 @@ enum OutputFormat: String {
 struct Options {
     var paths: [String] = []
     var format: OutputFormat = .text
+    var bucketSize: Double = 60
     var minBucketEvents: Int = 5
     var topCount: Int = 10
     var outputPath: String?
@@ -20,6 +21,7 @@ struct Options {
 
     var analysisConfiguration: AnalysisConfiguration {
         AnalysisConfiguration(
+            bucketSize: bucketSize,
             minBucketEvents: minBucketEvents,
             topCount: topCount,
             minLevel: minLevel
@@ -50,6 +52,7 @@ enum CLI {
       -f, --format <text|json>  Output format (default: text)
           --level <level>       Only include records at or above this level
                                 (trace, debug, info, notice, warn, error, fatal)
+          --bucket <seconds>    Time window size in seconds (default: 60)
           --min-events <n>      Minimum events per window to test (default: 5)
           --top <n>             Rows in the top tables (default: 10)
       -o, --output <path>       Write the report to a file instead of stdout
@@ -141,6 +144,8 @@ enum CLI {
                         )
                     }
                     options.minLevel = level
+                case "--bucket":
+                    options.bucketSize = try positiveDouble()
                 case "--min-events":
                     options.minBucketEvents = try positiveInt()
                 case "--top":

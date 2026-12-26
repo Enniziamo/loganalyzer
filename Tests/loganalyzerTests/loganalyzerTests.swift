@@ -102,3 +102,37 @@ private func entry(
 
     #expect(report.anomalies.contains { $0.title == "Error rate spike" })
 }
+
+@Test func cliParsesBucketSize() throws {
+    let options = try CLI.parse(["--bucket", "30", "--min-events=3", "app.log"])
+    #expect(options.bucketSize == 30)
+    #expect(options.analysisConfiguration.bucketSize == 30)
+    #expect(options.minBucketEvents == 3)
+    #expect(options.paths == ["app.log"])
+
+    let inline = try CLI.parse(["--bucket=12.5", "-"])
+    #expect(inline.bucketSize == 12.5)
+
+    #expect(throws: CLIError.self) { try CLI.parse(["--bucket", "0", "app.log"]) }
+    #expect(throws: CLIError.self) { try CLI.parse(["--bucket", "abc", "app.log"]) }
+}
+
+@Test func bucketSizeChangesTimeWindowDetection() {
+    var entries: [LogEntry] = []
+    for bucket in 0..<19 {
+        entries.append(entry(at: bucket * 10, message: "heartbeat"))
+    }
+    for offset in 0..<20 {
+        entries.append(entry(at: 190 + offset, message: "heartbeat"))
+    }
+    let parsed = ParseResult(entries: entries)
+
+    let wide = Analyzer(configuration: AnalysisConfiguration(bucketSize: 60))
+        .analyze(parseResult: parsed, files: ["test.log"])
+    let narrow = Analyzer(configuration: AnalysisConfiguration(bucketSize: 10))
+        .analyze(parseResult: parsed, files: ["test.log"])
+
+    #expect(!wide.anomalies.contains { $0.title == "Volume spike" })
+    #expect(narrow.anomalies.contains { $0.title == "Volume spike" })
+    #expect(narrow.configuration.bucketSize == 10)
+}
