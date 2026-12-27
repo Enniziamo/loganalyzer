@@ -71,14 +71,24 @@ struct Analyzer {
     }
 
     func analyze(parseResult: ParseResult, files: [String]) -> AnalysisReport {
-        let entries: [LogEntry]
-        let filteredOutCount: Int
+        let levelMatched: [LogEntry]
+        let levelFilteredOut: Int
         if let minLevel = configuration.minLevel {
-            entries = parseResult.entries.filter { $0.level.severity >= minLevel.severity }
-            filteredOutCount = parseResult.entries.count - entries.count
+            levelMatched = parseResult.entries.filter { $0.level.severity >= minLevel.severity }
+            levelFilteredOut = parseResult.entries.count - levelMatched.count
         } else {
-            entries = parseResult.entries
-            filteredOutCount = 0
+            levelMatched = parseResult.entries
+            levelFilteredOut = 0
+        }
+
+        let entries: [LogEntry]
+        let containsFilteredOut: Int
+        if let needle = configuration.contains {
+            entries = levelMatched.filter { $0.message.range(of: needle, options: .caseInsensitive) != nil }
+            containsFilteredOut = levelMatched.count - entries.count
+        } else {
+            entries = levelMatched
+            containsFilteredOut = 0
         }
         let buckets = makeBuckets(entries: entries, size: configuration.bucketSize)
 
@@ -141,8 +151,10 @@ struct Analyzer {
             notes: makeNotes(
                 entries: entries,
                 skipped: parseResult.skippedRecords,
-                filteredOut: filteredOutCount,
-                minLevel: configuration.minLevel
+                levelFilteredOut: levelFilteredOut,
+                containsFilteredOut: containsFilteredOut,
+                minLevel: configuration.minLevel,
+                contains: configuration.contains
             )
         )
     }
@@ -150,12 +162,17 @@ struct Analyzer {
     private func makeNotes(
         entries: [LogEntry],
         skipped: Int,
-        filteredOut: Int,
-        minLevel: LogLevel?
+        levelFilteredOut: Int,
+        containsFilteredOut: Int,
+        minLevel: LogLevel?,
+        contains: String?
     ) -> [String] {
         var notes: [String] = []
         if let minLevel {
-            notes.append("Filtered to records with level >= \(minLevel.label) (\(filteredOut) record(s) excluded).")
+            notes.append("Filtered to records with level >= \(minLevel.label) (\(levelFilteredOut) record(s) excluded).")
+        }
+        if let contains {
+            notes.append("Filtered to records whose message contains \"\(contains)\" (case-insensitive; \(containsFilteredOut) record(s) excluded).")
         }
         if entries.isEmpty {
             notes.append("No log records were found in the input.")

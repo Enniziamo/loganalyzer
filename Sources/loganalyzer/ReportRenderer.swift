@@ -57,6 +57,9 @@ struct TextReportRenderer {
         if let minLevel = report.configuration.minLevel {
             lines.append(row("Level filter", ">= \(minLevel.label)"))
         }
+        if let contains = report.configuration.contains {
+            lines.append(row("Message filter", "\"\(contains)\" (case-insensitive)"))
+        }
         lines.append("")
 
         lines.append(section("LEVEL BREAKDOWN", color: color))
@@ -191,7 +194,8 @@ struct JSONReportRenderer {
                 recordsProcessed: report.totalRecords,
                 parsedRecords: report.parsedEntries,
                 skippedRecords: report.skippedRecords,
-                minLevel: report.configuration.minLevel?.label
+                minLevel: report.configuration.minLevel?.label,
+                contains: report.configuration.contains
             ),
             timeRange: report.timeRange.map {
                 TimeRange(start: $0.lowerBound, end: $0.upperBound, durationSeconds: $0.upperBound.timeIntervalSince($0.lowerBound))
@@ -235,6 +239,7 @@ struct JSONReportRenderer {
         let parsedRecords: Int
         let skippedRecords: Int
         let minLevel: String?
+        let contains: String?
     }
 
     private struct TimeRange: Encodable {

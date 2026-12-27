@@ -18,13 +18,15 @@ struct Options {
     var showHelp = false
     var showVersion = false
     var minLevel: LogLevel?
+    var contains: String?
 
     var analysisConfiguration: AnalysisConfiguration {
         AnalysisConfiguration(
             bucketSize: bucketSize,
             minBucketEvents: minBucketEvents,
             topCount: topCount,
-            minLevel: minLevel
+            minLevel: minLevel,
+            contains: contains
         )
     }
 }
@@ -52,6 +54,8 @@ enum CLI {
       -f, --format <text|json>  Output format (default: text)
           --level <level>       Only include records at or above this level
                                 (trace, debug, info, notice, warn, error, fatal)
+          --contains <text>     Only include records whose message contains this
+                                text (case-insensitive)
           --bucket <seconds>    Time window size in seconds (default: 60)
           --min-events <n>      Minimum events per window to test (default: 5)
           --top <n>             Rows in the top tables (default: 10)
@@ -144,6 +148,12 @@ enum CLI {
                         )
                     }
                     options.minLevel = level
+                case "--contains":
+                    let text = try next()
+                    guard !text.isEmpty else {
+                        throw CLIError.message("--contains requires a non-empty text")
+                    }
+                    options.contains = text
                 case "--bucket":
                     options.bucketSize = try positiveDouble()
                 case "--min-events":

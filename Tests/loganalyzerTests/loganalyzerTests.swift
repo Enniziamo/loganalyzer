@@ -67,6 +67,40 @@ private func entry(
     #expect(report.notes.contains { $0.contains("Filtered to records with level >= WARN") })
 }
 
+@Test func analyzerFiltersByMessageSubstring() {
+    let text = """
+    2026-01-02T03:04:05Z INFO Database timeout on primary
+    2026-01-02T03:04:06Z WARN database connection reset
+    2026-01-02T03:04:07Z ERROR Request failed
+    """
+    let parsed = TextLogParser().parse(text: text, source: "app.log")
+    let config = AnalysisConfiguration(minLevel: .warn, contains: "DATABASE")
+    let report = Analyzer(configuration: config)
+        .analyze(parseResult: parsed, files: ["app.log"])
+
+    #expect(report.parsedEntries == 1)
+    #expect(report.levelCounts[.warn] == 1)
+    #expect(report.levelCounts[.info] == nil)
+    #expect(report.levelCounts[.error] == nil)
+    #expect(report.configuration.contains == "DATABASE")
+    #expect(report.notes.contains { $0.contains("Filtered to records with level >= WARN (1 record(s) excluded)") })
+    #expect(report.notes.contains { $0.contains("contains \"DATABASE\"") && $0.contains("1 record(s) excluded") })
+}
+
+@Test func cliParsesContainsFilter() throws {
+    let options = try CLI.parse(["--contains", "timeout", "--level=error", "app.log"])
+    #expect(options.contains == "timeout")
+    #expect(options.analysisConfiguration.contains == "timeout")
+    #expect(options.minLevel == .error)
+    #expect(options.paths == ["app.log"])
+
+    let inline = try CLI.parse(["--contains=oom", "-"])
+    #expect(inline.contains == "oom")
+
+    #expect(throws: CLIError.self) { try CLI.parse(["--contains", "", "app.log"]) }
+    #expect(throws: CLIError.self) { try CLI.parse(["--contains"]) }
+}
+
 @Test func analyzerFlagsAVolumeSpike() {
     var entries: [LogEntry] = []
     for bucket in 0..<20 {

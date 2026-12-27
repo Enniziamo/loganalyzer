@@ -19,6 +19,9 @@ cat events.json | swift run loganalyzer - --format json
 
 # Save a report and fail a CI job when something critical is found
 swift run loganalyzer --output report.txt --fail-on-anomaly logs/
+
+# Analyse only messages mentioning "timeout" (case-insensitive)
+swift run loganalyzer --contains timeout app.log
 ```
 
 Run `swift run loganalyzer --help` for all options.

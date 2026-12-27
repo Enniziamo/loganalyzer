@@ -127,4 +127,7 @@ struct AnalysisConfiguration: Sendable {
     var rareErrorMinimum: Int = 5
     /// Only include records at or above this level. `nil` keeps all records.
     var minLevel: LogLevel? = nil
+    /// Only include records whose message contains this text (case-insensitive).
+    /// `nil` keeps all records.
+    var contains: String? = nil
 }
