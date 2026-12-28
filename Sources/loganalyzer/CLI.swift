@@ -19,6 +19,7 @@ struct Options {
     var showVersion = false
     var minLevel: LogLevel?
     var contains: String?
+    var exclude: String?
 
     var analysisConfiguration: AnalysisConfiguration {
         AnalysisConfiguration(
@@ -26,7 +27,8 @@ struct Options {
             minBucketEvents: minBucketEvents,
             topCount: topCount,
             minLevel: minLevel,
-            contains: contains
+            contains: contains,
+            exclude: exclude
         )
     }
 }
@@ -56,6 +58,8 @@ enum CLI {
                                 (trace, debug, info, notice, warn, error, fatal)
           --contains <text>     Only include records whose message contains this
                                 text (case-insensitive)
+          --exclude <text>      Exclude records whose message contains this text
+                                (case-insensitive)
           --bucket <seconds>    Time window size in seconds (default: 60)
           --min-events <n>      Minimum events per window to test (default: 5)
           --top <n>             Rows in the top tables (default: 10)
@@ -154,6 +158,12 @@ enum CLI {
                         throw CLIError.message("--contains requires a non-empty text")
                     }
                     options.contains = text
+                case "--exclude":
+                    let text = try next()
+                    guard !text.isEmpty else {
+                        throw CLIError.message("--exclude requires a non-empty text")
+                    }
+                    options.exclude = text
                 case "--bucket":
                     options.bucketSize = try positiveDouble()
                 case "--min-events":

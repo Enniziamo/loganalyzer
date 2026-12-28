@@ -22,6 +22,9 @@ swift run loganalyzer --output report.txt --fail-on-anomaly logs/
 
 # Analyse only messages mentioning "timeout" (case-insensitive)
 swift run loganalyzer --contains timeout app.log
+
+# Ignore routine health-check noise (case-insensitive)
+swift run loganalyzer --exclude healthcheck app.log
 ```
 
 Run `swift run loganalyzer --help` for all options.
@@ -30,10 +33,9 @@ Run `swift run loganalyzer --help` for all options.
 
 - Parsed/skipped record counts, input files, time range and duration
 - Level breakdown (trace → fatal) with percentages
-- Events per time bucket: mean, median, p95, standard deviation, MAD, min/max
-- Inter-arrival times and the busiest time windows
 - Top message templates and top source files
 - Ranked, explainable anomalies with detector name, evidence and location
+- Notes describing filters applied, missing timestamps and skipped records
 
 ## Anomaly detectors
 
@@ -72,10 +74,11 @@ Each file has one job, so changes stay local:
 | `JSONLogParser.swift` | Structured and JSON Lines parsing |
 | `MessageNormalizer.swift` | Message templates (normalises IDs/numbers) |
 | `TimestampParser.swift` | Timestamp formats |
-| `Statistics.swift` | Descriptive statistics and time buckets |
-| `Analysis.swift` | Report assembly and pipeline order |
-| `Detectors/*.swift` | One anomaly detector per file |
+| `Analysis.swift` | Time buckets, filtering, report assembly and pipeline order |
+| `Detectors/*.swift` | Shared detector helpers plus one anomaly detector per file |
 | `ReportRenderer.swift` | Text and JSON output |
+| `Regex.swift` | Small `NSRegularExpression` wrapper |
+| `Statistics.swift` | Empty placeholder (code removed; see file comments) |
 
 ### Adding a detector
 

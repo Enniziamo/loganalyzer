@@ -81,14 +81,24 @@ struct Analyzer {
             levelFilteredOut = 0
         }
 
-        let entries: [LogEntry]
+        let containsMatched: [LogEntry]
         let containsFilteredOut: Int
         if let needle = configuration.contains {
-            entries = levelMatched.filter { $0.message.range(of: needle, options: .caseInsensitive) != nil }
-            containsFilteredOut = levelMatched.count - entries.count
+            containsMatched = levelMatched.filter { $0.message.range(of: needle, options: .caseInsensitive) != nil }
+            containsFilteredOut = levelMatched.count - containsMatched.count
         } else {
-            entries = levelMatched
+            containsMatched = levelMatched
             containsFilteredOut = 0
+        }
+
+        let entries: [LogEntry]
+        let excludeFilteredOut: Int
+        if let needle = configuration.exclude {
+            entries = containsMatched.filter { $0.message.range(of: needle, options: .caseInsensitive) == nil }
+            excludeFilteredOut = containsMatched.count - entries.count
+        } else {
+            entries = containsMatched
+            excludeFilteredOut = 0
         }
         let buckets = makeBuckets(entries: entries, size: configuration.bucketSize)
 
@@ -153,8 +163,10 @@ struct Analyzer {
                 skipped: parseResult.skippedRecords,
                 levelFilteredOut: levelFilteredOut,
                 containsFilteredOut: containsFilteredOut,
+                excludeFilteredOut: excludeFilteredOut,
                 minLevel: configuration.minLevel,
-                contains: configuration.contains
+                contains: configuration.contains,
+                exclude: configuration.exclude
             )
         )
     }
@@ -164,8 +176,10 @@ struct Analyzer {
         skipped: Int,
         levelFilteredOut: Int,
         containsFilteredOut: Int,
+        excludeFilteredOut: Int,
         minLevel: LogLevel?,
-        contains: String?
+        contains: String?,
+        exclude: String?
     ) -> [String] {
         var notes: [String] = []
         if let minLevel {
@@ -173,6 +187,9 @@ struct Analyzer {
         }
         if let contains {
             notes.append("Filtered to records whose message contains \"\(contains)\" (case-insensitive; \(containsFilteredOut) record(s) excluded).")
+        }
+        if let exclude {
+            notes.append("Excluded records whose message contains \"\(exclude)\" (case-insensitive; \(excludeFilteredOut) record(s) excluded).")
         }
         if entries.isEmpty {
             notes.append("No log records were found in the input.")

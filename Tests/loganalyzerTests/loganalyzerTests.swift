@@ -101,6 +101,39 @@ private func entry(
     #expect(throws: CLIError.self) { try CLI.parse(["--contains"]) }
 }
 
+@Test func analyzerExcludesMessageSubstring() {
+    let text = """
+    2026-01-02T03:04:05Z INFO Database timeout on primary
+    2026-01-02T03:04:06Z WARN database connection reset
+    2026-01-02T03:04:07Z ERROR Request failed
+    """
+    let parsed = TextLogParser().parse(text: text, source: "app.log")
+    let config = AnalysisConfiguration(contains: "database", exclude: "reset")
+    let report = Analyzer(configuration: config)
+        .analyze(parseResult: parsed, files: ["app.log"])
+
+    #expect(report.parsedEntries == 1)
+    #expect(report.levelCounts[.info] == 1)
+    #expect(report.levelCounts[.warn] == nil)
+    #expect(report.configuration.exclude == "reset")
+    #expect(report.notes.contains { $0.contains("contains \"database\"") && $0.contains("1 record(s) excluded") })
+    #expect(report.notes.contains { $0.contains("Excluded records whose message contains \"reset\"") && $0.contains("1 record(s) excluded") })
+}
+
+@Test func cliParsesExcludeFilter() throws {
+    let options = try CLI.parse(["--exclude", "healthcheck", "--level=info", "app.log"])
+    #expect(options.exclude == "healthcheck")
+    #expect(options.analysisConfiguration.exclude == "healthcheck")
+    #expect(options.minLevel == .info)
+    #expect(options.paths == ["app.log"])
+
+    let inline = try CLI.parse(["--exclude=DEBUG", "-"])
+    #expect(inline.exclude == "DEBUG")
+
+    #expect(throws: CLIError.self) { try CLI.parse(["--exclude", "", "app.log"]) }
+    #expect(throws: CLIError.self) { try CLI.parse(["--exclude"]) }
+}
+
 @Test func analyzerFlagsAVolumeSpike() {
     var entries: [LogEntry] = []
     for bucket in 0..<20 {

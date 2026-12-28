@@ -130,4 +130,7 @@ struct AnalysisConfiguration: Sendable {
     /// Only include records whose message contains this text (case-insensitive).
     /// `nil` keeps all records.
     var contains: String? = nil
+    /// Exclude records whose message contains this text (case-insensitive).
+    /// `nil` excludes nothing.
+    var exclude: String? = nil
 }

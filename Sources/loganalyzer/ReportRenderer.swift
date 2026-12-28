@@ -60,6 +60,9 @@ struct TextReportRenderer {
         if let contains = report.configuration.contains {
             lines.append(row("Message filter", "\"\(contains)\" (case-insensitive)"))
         }
+        if let exclude = report.configuration.exclude {
+            lines.append(row("Exclude filter", "\"\(exclude)\" (case-insensitive)"))
+        }
         lines.append("")
 
         lines.append(section("LEVEL BREAKDOWN", color: color))
@@ -195,7 +198,8 @@ struct JSONReportRenderer {
                 parsedRecords: report.parsedEntries,
                 skippedRecords: report.skippedRecords,
                 minLevel: report.configuration.minLevel?.label,
-                contains: report.configuration.contains
+                contains: report.configuration.contains,
+                exclude: report.configuration.exclude
             ),
             timeRange: report.timeRange.map {
                 TimeRange(start: $0.lowerBound, end: $0.upperBound, durationSeconds: $0.upperBound.timeIntervalSince($0.lowerBound))
@@ -240,6 +244,7 @@ struct JSONReportRenderer {
         let skippedRecords: Int
         let minLevel: String?
         let contains: String?
+        let exclude: String?
     }
 
     private struct TimeRange: Encodable {
